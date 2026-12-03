@@ -803,13 +803,49 @@ body.mode-table .table-mode-only {
   transform: rotate(180deg);
 }
 
-#btn-back-to-top {
+#reading-progress-track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(216, 185, 121, 0.08);
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+#reading-progress-track.active {
+  opacity: 1;
+}
+
+#reading-progress-bar {
+  height: 100%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--gold-deep) 0%, var(--gold) 55%, var(--gold-bright) 100%);
+  box-shadow: 0 0 8px rgba(240, 219, 168, 0.45);
+  will-change: transform;
+}
+
+#floating-nav-dock {
   position: fixed;
-  right: 1rem;
-  bottom: 1.25rem;
+  right: 0.9rem;
+  bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
   z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: calc(100vw - 1.8rem);
+  pointer-events: none;
+}
+
+#btn-back-to-top {
   width: 2.6rem;
   height: 2.6rem;
+  flex-shrink: 0;
   border-radius: 9999px;
   border: 1px solid rgba(216, 185, 121, 0.55);
   background: linear-gradient(180deg, rgba(21, 33, 29, 0.95), rgba(11, 17, 15, 0.96));
@@ -834,6 +870,84 @@ body.mode-table .table-mode-only {
 #btn-back-to-top:hover {
   border-color: var(--gold-bright);
   box-shadow: 0 12px 32px rgba(216, 185, 121, 0.22), 0 8px 24px rgba(0, 0, 0, 0.7);
+}
+
+#btn-mobile-toc {
+  height: 2.6rem;
+  padding: 0 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(216, 185, 121, 0.58);
+  background: linear-gradient(180deg, rgba(21, 33, 29, 0.96), rgba(11, 17, 15, 0.97));
+  color: var(--ivory);
+  font-size: 0.76rem;
+  font-weight: 500;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(240, 219, 168, 0.14);
+  backdrop-filter: blur(10px);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+#btn-mobile-toc.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+#btn-mobile-toc:hover {
+  border-color: var(--gold-bright);
+}
+
+#chapter-toc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 84;
+  background: rgba(5, 9, 8, 0.68);
+  backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease;
+}
+
+#chapter-toc-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#chapter-toc-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 94;
+  max-height: 76vh;
+  min-height: 36vh;
+  background: linear-gradient(180deg, #16231f 0%, #0d1512 100%);
+  border-top: 1.5px solid var(--gold);
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, 0.74);
+  transform: translateY(105%);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  display: flex;
+  flex-direction: column;
+}
+
+#chapter-toc-sheet.open {
+  transform: translateY(0);
+}
+
+@media (min-width: 1024px) {
+  #btn-mobile-toc,
+  #chapter-toc-backdrop,
+  #chapter-toc-sheet {
+    display: none !important;
+  }
 }
 
 /* Chrysalis Path Form Controls */
@@ -1494,10 +1608,16 @@ body.mode-table .table-mode-only {
   #cantrip-forge-interactive,
   #realms-interactive-area,
   #arts-interactive-area,
+  #redes-interactive-area,
   #chrysalis-interactive-area,
   #desktop-popover,
   #sheet-backdrop,
   #bottom-sheet,
+  #chapter-toc-backdrop,
+  #chapter-toc-sheet,
+  #floating-nav-dock,
+  #reading-progress-track,
+  #continue-reading-mount,
   #search-modal,
   #volumes-drawer,
   #lightbox-modal {

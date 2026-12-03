@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-root="./" style="--aura-hex: #d8b979; --aura-rgb: 216, 185, 121;">
+<html lang="ru" data-root="./" data-slug="home" style="--aura-hex: #d8b979; --aura-rgb: 216, 185, 121;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -190,6 +190,9 @@
         </button>
       </div>
     </div>
+    <div id="reading-progress-track" class="no-print" aria-hidden="true">
+      <div id="reading-progress-bar"></div>
+    </div>
   </header>
 
   
@@ -198,6 +201,8 @@
         <span>✦ <strong>Режим стола:</strong> художественный лор скрыт — оставлены только механики, формулы и характеристики.</span>
         <button type="button" id="btn-restore-lore" class="text-[#f0dba8] underline shrink-0">Вернуть лор</button>
       </div>
+
+      <div id="continue-reading-mount" class="hidden no-print"></div>
 
       <!-- HERO ARCH -->
       <section class="nouveau-hero-arch px-6 py-10 sm:px-14 sm:py-14 text-center">
@@ -1213,10 +1218,15 @@
     </div>
   </div>
 
-  <!-- FLOATING BACK TO TOP -->
-  <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
+  
+
+  <!-- FLOATING NAVIGATION DOCK -->
+  <div id="floating-nav-dock" class="no-print">
+    
+    <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </div>
 
   <script src="./assets/data/bundle.js"></script>
   <script src="./assets/js/app.js"></script>

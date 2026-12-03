@@ -554,6 +554,17 @@
     return ROOT + path.replace(/^\.?\//, '');
   }
 
+  function renderSpotlightBackFooter(targetSelector, label) {
+    return `
+      <div class="no-print pt-3.5 border-t border-[#d8b979]/15 flex items-center justify-end">
+        <button type="button" data-scroll-target="${targetSelector}"
+                class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#d8b979]/35 bg-[#0b110f]/75 text-[#f0dba8] hover:border-[#f0dba8] hover:bg-[#d8b979]/15 transition">
+          <span aria-hidden="true">↑</span>
+          <span>${label}</span>
+        </button>
+      </div>`;
+  }
+
   /* ------------------------------------------------------------------------
      3. WIDGET: 13-KITH STAINED-GLASS ARCANA GALLERY
      ------------------------------------------------------------------------ */
@@ -571,7 +582,7 @@
     const affinities = ['all', 'Актёр', 'Фея', 'Природа', 'Предмет', 'Сцена', 'Время'];
 
     mount.innerHTML = `
-      <section id="kiths-arcana" class="space-y-6 my-8">
+      <section id="kiths-arcana" class="space-y-6 my-8 scroll-mt-24">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#d8b979]/20 pb-4">
           <div>
             <p class="text-[11px] uppercase tracking-[0.25em] text-[#d8b979]">Народы Грёзы · Витражная галерея</p>
@@ -998,6 +1009,7 @@
         </div>
 
         <div>${bodyHTML}</div>
+        ${renderSpotlightBackFooter('#kiths-arcana', 'К списку Китов')}
       </div>
     `;
 
@@ -1093,7 +1105,7 @@
     ];
 
     mount.innerHTML = `
-      <section id="houses-arcana" class="space-y-6 my-8">
+      <section id="houses-arcana" class="space-y-6 my-8 scroll-mt-24">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#d8b979]/20 pb-4">
           <div>
             <p class="text-[11px] uppercase tracking-[0.25em] text-[#d8b979]">Сияющее Воинство · Гербовая галерея</p>
@@ -1482,6 +1494,7 @@
         </div>
 
         <div>${bodyHTML}</div>
+        ${renderSpotlightBackFooter('#houses-arcana', 'К списку Домов')}
       </div>
     `;
 
@@ -2075,6 +2088,7 @@
               </p>
             </div>
           </div>
+          ${renderSpotlightBackFooter('#thresholds-compass', 'К списку Порогов')}
         </div>
       </div>
     `;
@@ -2415,6 +2429,7 @@
           ${possHTML}
           ${specsHTML}
         </div>
+        ${renderSpotlightBackFooter('#traits-compendium', 'К списку Черт')}
       </div>
     `;
 
@@ -2692,6 +2707,7 @@
         }
 
         ${tracksHTML}
+        ${renderSpotlightBackFooter('#backgrounds-vault', 'К списку Дополнений')}
       </div>
     `;
 
@@ -3297,6 +3313,7 @@
         ${tiersHTML}
         ${animalHTML}
         ${pickerHTML}
+        ${renderSpotlightBackFooter('#merits-flaws-atlas', 'К списку Достоинств')}
       </div>
     `;
 
@@ -3990,6 +4007,7 @@
             )
             .join('')}
         </div>
+        ${renderSpotlightBackFooter('#realms-atlas', 'К списку Владений')}
       </div>
     `;
 
@@ -4564,6 +4582,7 @@
                  </div>`
           }
         </div>
+        ${renderSpotlightBackFooter('#arts-grimoire', 'К списку Искусств')}
       </div>
     `;
 
@@ -4955,6 +4974,7 @@
                </div>`
             : ''
         }
+        ${renderSpotlightBackFooter('#redes-atlas', 'К списку Ридов')}
       </div>
     `;
 
@@ -8097,6 +8117,7 @@
   }
 
   function openBottomSheetEl() {
+    closeChapterTocSheet();
     document.getElementById('sheet-backdrop').classList.add('open');
     document.getElementById('bottom-sheet').classList.add('open');
     state.sheetOpen = true;
@@ -8114,6 +8135,7 @@
      7. GLOBAL SEARCH MODAL (Ctrl+K / ⌘K) & VOLUMES DRAWER & LIGHTBOX
      ------------------------------------------------------------------------ */
   function openSearchModal() {
+    closeChapterTocSheet();
     const modal = document.getElementById('search-modal');
     if (!modal) return;
     modal.classList.add('open');
@@ -8382,6 +8404,58 @@
       state.houseDetailTab = 'powers';
       renderHouseSpotlight();
     }
+    if (typeof refreshChapterNavUI === 'function') {
+      refreshChapterNavUI();
+    }
+  }
+
+  const LAST_READ_KEY = 'ctd20_last_read';
+  let refreshChapterNavUI = null;
+
+  function saveLastReadPosition(slug, sectionId, sectionTitle, percent) {
+    if (!slug) return;
+    try {
+      const payload = {
+        slug,
+        sectionId: sectionId || '',
+        sectionTitle: sectionTitle || '',
+        percent: Math.min(100, Math.max(0, Math.round(Number(percent) || 0))),
+        updatedAt: Date.now()
+      };
+      localStorage.setItem(LAST_READ_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // Ignore storage quota / privacy mode errors
+    }
+  }
+
+  function openChapterTocSheet() {
+    const bd = document.getElementById('chapter-toc-backdrop');
+    const sh = document.getElementById('chapter-toc-sheet');
+    if (!bd || !sh) return;
+    closeBottomSheet();
+    bd.classList.add('open');
+    sh.classList.add('open');
+    const btn = document.getElementById('btn-mobile-toc');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    const sheetNav = document.getElementById('chapter-toc-sheet-nav');
+    const activeLink = sheetNav ? sheetNav.querySelector('.toc-link.active') : null;
+    if (sheetNav && activeLink) {
+      requestAnimationFrame(() => {
+        sheetNav.scrollTop = Math.max(
+          0,
+          activeLink.offsetTop - sheetNav.clientHeight / 2 + activeLink.offsetHeight / 2
+        );
+      });
+    }
+  }
+
+  function closeChapterTocSheet() {
+    const bd = document.getElementById('chapter-toc-backdrop');
+    const sh = document.getElementById('chapter-toc-sheet');
+    if (bd) bd.classList.remove('open');
+    if (sh) sh.classList.remove('open');
+    const btn = document.getElementById('btn-mobile-toc');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
   }
 
   function closeAllNavDropdowns() {
@@ -8422,13 +8496,75 @@
       });
     }
 
+    const mobileTocBtn = document.getElementById('btn-mobile-toc');
     const backBtn = document.getElementById('btn-back-to-top');
+    const hasChapterDock = Boolean(mobileTocBtn);
+
+    if (mobileTocBtn) {
+      mobileTocBtn.addEventListener('click', openChapterTocSheet);
+    }
+    document.querySelectorAll('[data-close-chapter-toc]').forEach((el) => {
+      el.addEventListener('click', closeChapterTocSheet);
+    });
+
+    const tocSheet = document.getElementById('chapter-toc-sheet');
+    const tocSheetNav = document.getElementById('chapter-toc-sheet-nav');
+    if (tocSheetNav) {
+      tocSheetNav.querySelectorAll('a').forEach((a) => {
+        a.addEventListener('click', closeChapterTocSheet);
+      });
+    }
+    if (tocSheet) {
+      tocSheet.querySelectorAll('[data-toc-jump]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const dir = btn.getAttribute('data-toc-jump');
+          closeChapterTocSheet();
+          if (dir === 'top') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            const bottomNav = document.getElementById('chapter-bottom-nav');
+            if (bottomNav) {
+              bottomNav.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+              window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' });
+            }
+          }
+        });
+      });
+
+      let tocTouchStartY = 0;
+      let tocCanSwipeClose = false;
+      tocSheet.addEventListener(
+        'touchstart',
+        (e) => {
+          tocTouchStartY = e.touches[0].clientY;
+          tocCanSwipeClose = !e.target.closest('#chapter-toc-sheet-nav') || (tocSheetNav ? tocSheetNav.scrollTop <= 2 : true);
+        },
+        { passive: true }
+      );
+      tocSheet.addEventListener(
+        'touchend',
+        (e) => {
+          if (tocCanSwipeClose && e.changedTouches[0].clientY - tocTouchStartY > 70) {
+            closeChapterTocSheet();
+          }
+        },
+        { passive: true }
+      );
+    }
+
+    const updateDockVisibility = () => {
+      const threshold = hasChapterDock ? 240 : 420;
+      const show = window.scrollY > threshold;
+      if (backBtn) backBtn.classList.toggle('visible', show);
+      if (mobileTocBtn) mobileTocBtn.classList.toggle('visible', show);
+    };
+
+    if (backBtn || mobileTocBtn) {
+      window.addEventListener('scroll', updateDockVisibility, { passive: true });
+      updateDockVisibility();
+    }
     if (backBtn) {
-      const updateBackBtn = () => {
-        backBtn.classList.toggle('visible', window.scrollY > 420);
-      };
-      window.addEventListener('scroll', updateBackBtn, { passive: true });
-      updateBackBtn();
       backBtn.addEventListener('click', () => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       });
@@ -8436,23 +8572,186 @@
   }
 
   function initScrollSpy() {
-    const links = Array.from(document.querySelectorAll('.toc-link[href^="#"]'));
-    if (!links.length) return;
-    const targets = links
-      .map((a) => document.getElementById(a.getAttribute('href').slice(1)))
-      .filter(Boolean);
+    const isChapterPage = Boolean(document.querySelector('article.chapter-prose'));
+    const pageSlug = document.documentElement.getAttribute('data-slug') || '';
+    const activeVol = (BUNDLE.volumes || []).find((v) => v.slug === pageSlug);
 
-    const onScroll = () => {
-      let currentId = targets[0] ? targets[0].id : '';
-      for (const el of targets) {
-        if (el.getBoundingClientRect().top <= 135) currentId = el.id;
+    const progressTrack = document.getElementById('reading-progress-track');
+    const progressBar = document.getElementById('reading-progress-bar');
+    if (isChapterPage && progressTrack) {
+      progressTrack.classList.add('active');
+    }
+
+    const links = Array.from(document.querySelectorAll('.toc-link[href^="#"]'));
+    const seenIds = new Set();
+    const targets = [];
+    links.forEach((a) => {
+      const href = a.getAttribute('href') || '';
+      const id = href.slice(1);
+      if (!id || seenIds.has(id)) return;
+      const el = document.getElementById(id);
+      if (!el) return;
+      seenIds.add(id);
+      targets.push({ id, el, title: (a.textContent || '').trim() });
+    });
+
+    const pctDesktopEl = document.getElementById('toc-progress-pct');
+    const pctMobileEl = document.getElementById('mobile-toc-fab-pct');
+    const mobileLabelEl = document.getElementById('mobile-toc-fab-label');
+    const desktopToc = document.getElementById('desktop-chapter-toc');
+
+    let lastActiveId = null;
+    let lastSavedSec = '';
+    let lastSavedTitle = '';
+    let lastSavedPct = 0;
+    let saveTimer = null;
+    let rafPending = false;
+
+    const persistPosition = () => {
+      if (isChapterPage && activeVol) {
+        saveLastReadPosition(pageSlug, lastSavedSec, lastSavedTitle, lastSavedPct);
       }
-      links.forEach((a) => {
-        a.classList.toggle('active', a.getAttribute('href') === `#${currentId}`);
-      });
     };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
+
+    const updateNavUI = () => {
+      rafPending = false;
+      const docEl = document.documentElement;
+      const maxScroll = Math.max(0, docEl.scrollHeight - window.innerHeight);
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const pct = Math.round(ratio * 100);
+      lastSavedPct = pct;
+
+      if (progressBar) progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      if (pctDesktopEl) pctDesktopEl.textContent = `${pct}%`;
+      if (pctMobileEl) pctMobileEl.textContent = `${pct}%`;
+
+      if (targets.length) {
+        const visibleTargets = targets.filter((t) => t.el.getClientRects().length > 0);
+        const pool = visibleTargets.length ? visibleTargets : targets;
+        let currentTarget = pool[0];
+        for (const item of pool) {
+          if (item.el.getBoundingClientRect().top <= 135) {
+            currentTarget = item;
+          }
+        }
+        const currentId = currentTarget ? currentTarget.id : '';
+        const pastTop = window.scrollY > 180;
+        if (mobileLabelEl) {
+          mobileLabelEl.textContent = pastTop && currentTarget ? currentTarget.title : 'Разделы';
+        }
+        lastSavedSec = pastTop ? currentId : '';
+        lastSavedTitle = pastTop && currentTarget ? currentTarget.title : '';
+
+        if (currentId !== lastActiveId) {
+          lastActiveId = currentId;
+          links.forEach((a) => {
+            a.classList.toggle('active', a.getAttribute('href') === `#${currentId}`);
+          });
+          if (desktopToc && desktopToc.offsetParent !== null && currentId) {
+            const desktopActive = Array.from(desktopToc.querySelectorAll('.toc-link[href^="#"]'))
+              .find((a) => a.getAttribute('href') === `#${currentId}`);
+            if (desktopActive) {
+              const panelRect = desktopToc.getBoundingClientRect();
+              const linkRect = desktopActive.getBoundingClientRect();
+              const pad = 44;
+              if (linkRect.top < panelRect.top + pad || linkRect.bottom > panelRect.bottom - pad) {
+                const desiredTop =
+                  desktopToc.scrollTop +
+                  (linkRect.top - panelRect.top) -
+                  desktopToc.clientHeight / 2 +
+                  linkRect.height / 2;
+                desktopToc.scrollTo({ top: Math.max(0, desiredTop), behavior: 'smooth' });
+              }
+            }
+          }
+          persistPosition();
+        }
+      }
+
+      if (isChapterPage && activeVol) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(persistPosition, 600);
+      }
+    };
+
+    const scheduleNavUpdate = () => {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(updateNavUI);
+    };
+
+    refreshChapterNavUI = updateNavUI;
+    window.addEventListener('scroll', scheduleNavUpdate, { passive: true });
+    window.addEventListener('resize', scheduleNavUpdate, { passive: true });
+    window.addEventListener('pagehide', persistPosition);
+    updateNavUI();
+    persistPosition();
+  }
+
+  function initContinueReading() {
+    const mount = document.getElementById('continue-reading-mount');
+    if (!mount) return;
+    let saved = null;
+    try {
+      const raw = localStorage.getItem(LAST_READ_KEY);
+      if (raw) saved = JSON.parse(raw);
+    } catch (_) {
+      return;
+    }
+    if (!saved || !saved.slug) return;
+    const vol = (BUNDLE.volumes || []).find((v) => v.slug === saved.slug);
+    if (!vol) return;
+
+    const cleanSec =
+      typeof saved.sectionId === 'string' && /^[a-z0-9-]+$/i.test(saved.sectionId) ? saved.sectionId : '';
+    const href = cleanSec ? `${vol.slug}/index.html#${cleanSec}` : `${vol.slug}/index.html`;
+    const pct = Math.min(100, Math.max(0, Math.round(Number(saved.percent) || 0)));
+    const secTitle = typeof saved.sectionTitle === 'string' ? saved.sectionTitle.trim() : '';
+
+    const metaParts = [];
+    if (secTitle) metaParts.push(`Раздел: ${escHtml(secTitle)}`);
+    if (pct > 0) metaParts.push(`прочитано ${pct}%`);
+
+    mount.innerHTML = `
+      <div class="nouveau-panel p-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5"
+           style="--gold-outer: rgba(${hexToRgbStr(vol.auraHex || '#d8b979')}, 0.45);">
+        <div class="relative z-10 min-w-0 space-y-0.5">
+          <div class="flex flex-wrap items-center gap-2 text-[10.5px] uppercase tracking-[0.2em] text-[#d8b979]">
+            <span>✦ Продолжить чтение</span>
+            <span class="text-[#a69f90]">· ${escHtml(vol.part)}</span>
+          </div>
+          <div class="font-nouveau text-xl sm:text-2xl font-semibold text-[#f0eadc] leading-snug">
+            ${escHtml(vol.title)}
+          </div>
+          ${
+            metaParts.length
+              ? `<p class="text-xs text-[#a69f90] truncate">${metaParts.join(' · ')}</p>`
+              : ''
+          }
+        </div>
+        <div class="relative z-10 flex items-center gap-2 shrink-0">
+          <a href="${href}" class="px-4 py-2 rounded-full text-xs font-medium border border-[#f0dba8]/75 bg-[#d8b979]/22 text-[#f0dba8] hover:bg-[#d8b979]/32 transition">
+            Продолжить →
+          </a>
+          <button type="button" data-dismiss-continue aria-label="Скрыть напоминание" title="Скрыть"
+                  class="w-8 h-8 rounded-full border border-[#d8b979]/30 text-[#a69f90] hover:text-[#f0eadc] hover:border-[#d8b979]/65 transition flex items-center justify-center text-xs">
+            ✕
+          </button>
+        </div>
+      </div>
+    `;
+    mount.classList.remove('hidden');
+
+    const dismissBtn = mount.querySelector('[data-dismiss-continue]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', () => {
+        try {
+          localStorage.removeItem(LAST_READ_KEY);
+        } catch (_) {}
+        mount.classList.add('hidden');
+        mount.innerHTML = '';
+      });
+    }
   }
 
   function buildPrintArtifacts() {
@@ -8803,6 +9102,7 @@
     initNavigation();
     applyTableModeUI();
     initScrollSpy();
+    initContinueReading();
     buildPrintArtifacts();
 
     // Topbar & drawer mode bindings
@@ -8869,8 +9169,15 @@
     document.querySelectorAll('[data-close-pop]').forEach((b) => b.addEventListener('click', () => closePopover(true)));
     document.querySelectorAll('[data-close-sheet]').forEach((b) => b.addEventListener('click', closeBottomSheet));
 
-    // Delegated click handler (Lexicon links, Chain breadcrumbs, Lightbox)
+    // Delegated click handler (Lexicon links, Chain breadcrumbs, Lightbox, Scroll targets)
     document.addEventListener('click', (e) => {
+      const scrollTargetBtn = e.target.closest('[data-scroll-target]');
+      if (scrollTargetBtn) {
+        const sel = scrollTargetBtn.getAttribute('data-scroll-target');
+        const el = sel ? document.querySelector(sel) : null;
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
       const backBtn = e.target.closest('[data-chain-back]');
       if (backBtn) {
         e.stopPropagation();
@@ -8939,6 +9246,7 @@
         closeAllNavDropdowns();
         closePopover(true);
         closeBottomSheet();
+        closeChapterTocSheet();
         closeSearchModal();
         if (volDrawer) volDrawer.classList.remove('open');
         const lb = document.getElementById('lightbox-modal');

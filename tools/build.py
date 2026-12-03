@@ -412,11 +412,48 @@ def render_shell(
     books: list[dict],
     volumes: list[dict],
     site_meta: dict,
+    chapter_toc: dict | None = None,
 ) -> str:
     aura_rgb = hex_to_rgb(aura_hex)
     ready_count = sum(1 for v in volumes if v.get("status") == "ready")
     active_vol = next((v for v in volumes if v["slug"] == active_slug), None)
     active_book_id = active_vol.get("book", "") if active_vol else ""
+
+    chapter_toc_sheet_html = ""
+    mobile_toc_fab_html = ""
+    if chapter_toc:
+        toc_part = html.escape(chapter_toc.get("part", ""))
+        toc_title = html.escape(chapter_toc.get("title", ""))
+        toc_count = int(chapter_toc.get("count", 0))
+        toc_links = chapter_toc.get("links_html", "")
+        chapter_toc_sheet_html = f"""
+  <!-- MOBILE CHAPTER TOC SHEET -->
+  <div id="chapter-toc-backdrop" class="no-print" data-close-chapter-toc></div>
+  <div id="chapter-toc-sheet" class="no-print" role="dialog" aria-modal="true" aria-label="Разделы главы">
+    <div class="flex justify-center pt-3 pb-1.5 cursor-pointer" data-close-chapter-toc>
+      <span class="w-11 h-1 rounded-full bg-[#d8b979]/45"></span>
+    </div>
+    <div class="px-4 pb-2.5 border-b border-[#d8b979]/20 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] uppercase tracking-[0.2em] text-[#d8b979]">{toc_part} · Разделы ({toc_count})</div>
+        <div class="font-nouveau text-lg font-semibold text-[#f0eadc] truncate">{toc_title}</div>
+      </div>
+      <button type="button" data-close-chapter-toc class="px-2.5 py-1 rounded-full text-xs border border-[#d8b979]/35 text-[#a69f90] hover:text-[#f0eadc] shrink-0">Закрыть ✕</button>
+    </div>
+    <div class="px-4 py-2 border-b border-[#d8b979]/15 flex items-center gap-2 shrink-0 bg-[#0b110f]/45">
+      <button type="button" data-toc-jump="top" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d8b979]/25 text-xs text-[#f0dba8] hover:border-[#d8b979]/60 transition text-center">↑ В начало главы</button>
+      <button type="button" data-toc-jump="bottom" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d8b979]/25 text-xs text-[#a69f90] hover:text-[#f0dba8] hover:border-[#d8b979]/60 transition text-center">↓ К следующей главе</button>
+    </div>
+    <nav id="chapter-toc-sheet-nav" class="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-0.5">
+      {toc_links}
+    </nav>
+  </div>"""
+        mobile_toc_fab_html = """
+    <button type="button" id="btn-mobile-toc" class="no-print" aria-label="Открыть разделы главы" aria-controls="chapter-toc-sheet" aria-expanded="false">
+      <span class="text-[#d8b979] shrink-0" aria-hidden="true">☰</span>
+      <span id="mobile-toc-fab-label" class="truncate max-w-[11rem] sm:max-w-[15rem]">Разделы</span>
+      <span id="mobile-toc-fab-pct" class="text-[10px] text-[#d8b979] tabular-nums shrink-0">0%</span>
+    </button>"""
 
     def render_nav_dropdown(b: dict) -> str:
         b_vols = [v for v in volumes if v.get("book") == b["id"]]
@@ -487,7 +524,7 @@ def render_shell(
     vol_drawer_sections = "\n".join(render_drawer_book(b) for b in books)
 
     return f"""<!DOCTYPE html>
-<html lang="ru" data-root="{root_prefix}" style="--aura-hex: {aura_hex}; --aura-rgb: {aura_rgb};">
+<html lang="ru" data-root="{root_prefix}" data-slug="{html.escape(active_slug, quote=True)}" style="--aura-hex: {aura_hex}; --aura-rgb: {aura_rgb};">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -559,6 +596,9 @@ def render_shell(
           <span>PDF</span>
         </button>
       </div>
+    </div>
+    <div id="reading-progress-track" class="no-print" aria-hidden="true">
+      <div id="reading-progress-bar"></div>
     </div>
   </header>
 
@@ -671,10 +711,15 @@ def render_shell(
     </div>
   </div>
 
-  <!-- FLOATING BACK TO TOP -->
-  <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
+  {chapter_toc_sheet_html}
+
+  <!-- FLOATING NAVIGATION DOCK -->
+  <div id="floating-nav-dock" class="no-print">
+    {mobile_toc_fab_html}
+    <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </div>
 
   <script src="{root_prefix}assets/data/bundle.js"></script>
   <script src="{root_prefix}assets/js/app.js"></script>
@@ -839,9 +884,12 @@ def build_site() -> dict:
         sidebar_html = (
             f"""
             <aside class="no-print hidden lg:block w-64 shrink-0">
-              <div class="sticky top-20 nouveau-panel p-4 space-y-2.5 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
-                <div class="text-[10px] uppercase tracking-[0.22em] text-[#d8b979] px-2">Содержание главы</div>
-                <nav class="space-y-0.5">{toc_links_html}</nav>
+              <div id="desktop-chapter-toc" class="sticky top-20 nouveau-panel p-4 space-y-2.5 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
+                <div class="relative z-10 flex items-center justify-between gap-2 px-2">
+                  <span class="text-[10px] uppercase tracking-[0.22em] text-[#d8b979]">Содержание главы</span>
+                  <span id="toc-progress-pct" class="text-[10px] font-medium text-[#a69f90] tabular-nums">0%</span>
+                </div>
+                <nav class="relative z-10 space-y-0.5">{toc_links_html}</nav>
               </div>
             </aside>"""
             if len(toc) >= 2
@@ -952,7 +1000,7 @@ def build_site() -> dict:
                 </div>
               </article>
 
-              <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+              <div id="chapter-bottom-nav" class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 scroll-mt-24">
                 {''.join(nav_cards)}
               </div>
             </div>
@@ -972,6 +1020,14 @@ def build_site() -> dict:
                 books=books,
                 volumes=volumes,
                 site_meta=site_meta,
+                chapter_toc={
+                    "part": vol["part"],
+                    "title": vol["title"],
+                    "count": len(toc),
+                    "links_html": toc_links_html,
+                }
+                if len(toc) >= 2
+                else None,
             ),
             encoding="utf-8",
         )
@@ -1108,6 +1164,8 @@ def build_site() -> dict:
         <span>✦ <strong>Режим стола:</strong> художественный лор скрыт — оставлены только механики, формулы и характеристики.</span>
         <button type="button" id="btn-restore-lore" class="text-[#f0dba8] underline shrink-0">Вернуть лор</button>
       </div>
+
+      <div id="continue-reading-mount" class="hidden no-print"></div>
 
       <!-- HERO ARCH -->
       <section class="nouveau-hero-arch px-6 py-10 sm:px-14 sm:py-14 text-center">

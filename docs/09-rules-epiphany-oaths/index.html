@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-root="../" style="--aura-hex: #c48446; --aura-rgb: 196, 132, 70;">
+<html lang="ru" data-root="../" data-slug="09-rules-epiphany-oaths" style="--aura-hex: #c48446; --aura-rgb: 196, 132, 70;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -190,6 +190,9 @@
         </button>
       </div>
     </div>
+    <div id="reading-progress-track" class="no-print" aria-hidden="true">
+      <div id="reading-progress-bar"></div>
+    </div>
   </header>
 
   
@@ -231,9 +234,12 @@
           <div class="flex flex-col lg:flex-row items-start gap-7">
             
             <aside class="no-print hidden lg:block w-64 shrink-0">
-              <div class="sticky top-20 nouveau-panel p-4 space-y-2.5 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
-                <div class="text-[10px] uppercase tracking-[0.22em] text-[#d8b979] px-2">Содержание главы</div>
-                <nav class="space-y-0.5"><a href="#sec-1" class="toc-link depth-2">Золотое правило</a>
+              <div id="desktop-chapter-toc" class="sticky top-20 nouveau-panel p-4 space-y-2.5 max-h-[calc(100vh-6.5rem)] overflow-y-auto">
+                <div class="relative z-10 flex items-center justify-between gap-2 px-2">
+                  <span class="text-[10px] uppercase tracking-[0.22em] text-[#d8b979]">Содержание главы</span>
+                  <span id="toc-progress-pct" class="text-[10px] font-medium text-[#a69f90] tabular-nums">0%</span>
+                </div>
+                <nav class="relative z-10 space-y-0.5"><a href="#sec-1" class="toc-link depth-2">Золотое правило</a>
 <a href="#sec-2" class="toc-link depth-2">Броски кубиков и действия</a>
 <a href="#sec-3" class="toc-link depth-2">Рейтинги, запасы кубиков и множественные действия</a>
 <a href="#sec-4" class="toc-link depth-2">Сложности, успехи и роковые провалы</a>
@@ -501,7 +507,7 @@
                 </div>
               </article>
 
-              <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+              <div id="chapter-bottom-nav" class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 scroll-mt-24">
                 <a href="../08-grimoire-arts/index.html" class="nouveau-panel p-4 sm:p-5 hover:border-[#f0dba8]/65 transition block">
                       <div class="relative z-10 text-[11px] uppercase tracking-wider text-[#a69f90]">← Часть Восьмая</div>
                       <div class="relative z-10 font-nouveau text-xl font-semibold text-[#f0dba8] mt-1">Гримуар Искусств</div>
@@ -782,10 +788,67 @@
     </div>
   </div>
 
-  <!-- FLOATING BACK TO TOP -->
-  <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
+  
+  <!-- MOBILE CHAPTER TOC SHEET -->
+  <div id="chapter-toc-backdrop" class="no-print" data-close-chapter-toc></div>
+  <div id="chapter-toc-sheet" class="no-print" role="dialog" aria-modal="true" aria-label="Разделы главы">
+    <div class="flex justify-center pt-3 pb-1.5 cursor-pointer" data-close-chapter-toc>
+      <span class="w-11 h-1 rounded-full bg-[#d8b979]/45"></span>
+    </div>
+    <div class="px-4 pb-2.5 border-b border-[#d8b979]/20 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <div class="text-[10px] uppercase tracking-[0.2em] text-[#d8b979]">Часть Девятая · Разделы (27)</div>
+        <div class="font-nouveau text-lg font-semibold text-[#f0eadc] truncate">Законы Игры, Эпифания и Клятвы</div>
+      </div>
+      <button type="button" data-close-chapter-toc class="px-2.5 py-1 rounded-full text-xs border border-[#d8b979]/35 text-[#a69f90] hover:text-[#f0eadc] shrink-0">Закрыть ✕</button>
+    </div>
+    <div class="px-4 py-2 border-b border-[#d8b979]/15 flex items-center gap-2 shrink-0 bg-[#0b110f]/45">
+      <button type="button" data-toc-jump="top" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d8b979]/25 text-xs text-[#f0dba8] hover:border-[#d8b979]/60 transition text-center">↑ В начало главы</button>
+      <button type="button" data-toc-jump="bottom" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#d8b979]/25 text-xs text-[#a69f90] hover:text-[#f0dba8] hover:border-[#d8b979]/60 transition text-center">↓ К следующей главе</button>
+    </div>
+    <nav id="chapter-toc-sheet-nav" class="p-3.5 sm:p-4 overflow-y-auto flex-1 space-y-0.5">
+      <a href="#sec-1" class="toc-link depth-2">Золотое правило</a>
+<a href="#sec-2" class="toc-link depth-2">Броски кубиков и действия</a>
+<a href="#sec-3" class="toc-link depth-2">Рейтинги, запасы кубиков и множественные действия</a>
+<a href="#sec-4" class="toc-link depth-2">Сложности, успехи и роковые провалы</a>
+<a href="#sec-5" class="toc-link depth-2">Усложнения: продолжительные, встречные и командные действия</a>
+<a href="#sec-6" class="toc-link depth-2">Игровое время и примеры проверок</a>
+<a href="#sec-7" class="toc-link depth-3">Двадцать примеров бросков: одна ночь в Конкордии</a>
+<a href="#sec-8" class="toc-link depth-2">Драматические испытания вне боя</a>
+<a href="#sec-9" class="toc-link depth-3">Автоматические действия</a>
+<a href="#sec-10" class="toc-link depth-3">Физические испытания</a>
+<a href="#sec-11" class="toc-link depth-3">Социальные испытания</a>
+<a href="#sec-12" class="toc-link depth-3">Ментальные испытания</a>
+<a href="#sec-13" class="toc-link depth-2">Темпераменты: Сила Воли, Гламур и Призыв Вирда</a>
+<a href="#sec-14" class="toc-link depth-3">Двойная шкала Темпераментов и переливание точек</a>
+<a href="#sec-15" class="toc-link depth-3">Сила Воли в игре</a>
+<a href="#sec-16" class="toc-link depth-3">Гламур и Шлак</a>
+<a href="#sec-17" class="toc-link depth-3">Призыв Вирда (Invoking the Wyrd)</a>
+<a href="#sec-18" class="toc-link depth-2">Пять путей Эпифании</a>
+<a href="#sec-19" class="toc-link depth-3">Вдохновение (Reverie)</a>
+<a href="#sec-20" class="toc-link depth-3">Восхищение (Rapture)</a>
+<a href="#sec-21" class="toc-link depth-3">Разгул (Revelry)</a>
+<a href="#sec-22" class="toc-link depth-3">Опустошение (Ravaging)</a>
+<a href="#sec-23" class="toc-link depth-3">Рапсодия (Rhapsody)</a>
+<a href="#sec-24" class="toc-link depth-2">Очарование смертных</a>
+<a href="#sec-25" class="toc-link depth-2">Священные Клятвы Конкордии</a>
+<a href="#sec-26" class="toc-link depth-3">Принесение, составление и искупление Клятвы</a>
+<a href="#sec-27" class="toc-link depth-3">Восемь Священных Клятв Конкордии</a>
+    </nav>
+  </div>
+
+  <!-- FLOATING NAVIGATION DOCK -->
+  <div id="floating-nav-dock" class="no-print">
+    
+    <button type="button" id="btn-mobile-toc" class="no-print" aria-label="Открыть разделы главы" aria-controls="chapter-toc-sheet" aria-expanded="false">
+      <span class="text-[#d8b979] shrink-0" aria-hidden="true">☰</span>
+      <span id="mobile-toc-fab-label" class="truncate max-w-[11rem] sm:max-w-[15rem]">Разделы</span>
+      <span id="mobile-toc-fab-pct" class="text-[10px] text-[#d8b979] tabular-nums shrink-0">0%</span>
+    </button>
+    <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </div>
 
   <script src="../assets/data/bundle.js"></script>
   <script src="../assets/js/app.js"></script>

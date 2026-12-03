@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-root="../" style="--aura-hex: #c99b49; --aura-rgb: 201, 155, 73;">
+<html lang="ru" data-root="../" data-slug="06-merits-flaws" style="--aura-hex: #c99b49; --aura-rgb: 201, 155, 73;">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -190,6 +190,9 @@
         </button>
       </div>
     </div>
+    <div id="reading-progress-track" class="no-print" aria-hidden="true">
+      <div id="reading-progress-bar"></div>
+    </div>
   </header>
 
   
@@ -248,7 +251,7 @@
                 </div>
               </article>
 
-              <div class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8">
+              <div id="chapter-bottom-nav" class="no-print grid grid-cols-1 sm:grid-cols-2 gap-4 mt-8 scroll-mt-24">
                 <a href="../05-traits-backgrounds/index.html" class="nouveau-panel p-4 sm:p-5 hover:border-[#f0dba8]/65 transition block">
                       <div class="relative z-10 text-[11px] uppercase tracking-wider text-[#a69f90]">← Часть Пятая</div>
                       <div class="relative z-10 font-nouveau text-xl font-semibold text-[#f0dba8] mt-1">Черты и Дополнения</div>
@@ -529,10 +532,15 @@
     </div>
   </div>
 
-  <!-- FLOATING BACK TO TOP -->
-  <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
-    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
-  </button>
+  
+
+  <!-- FLOATING NAVIGATION DOCK -->
+  <div id="floating-nav-dock" class="no-print">
+    
+    <button type="button" id="btn-back-to-top" class="no-print" aria-label="Вернуться к началу страницы" title="Наверх">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+  </div>
 
   <script src="../assets/data/bundle.js"></script>
   <script src="../assets/js/app.js"></script>
