@@ -7571,11 +7571,11 @@
     redcap: {
       title: 'Гнев Красной Шапки',
       kith: 'Красная Шапка · Сродство: Природа',
-      art: 'Искусство: Осень (ужас и ржавчина)',
-      realm: 'Владение: Природа (ночной холод переулка)',
-      bunk: 'Уловка: С хрустом разгрызть стеклянную пробку, глядя жертве прямо в глаза.',
+      art: 'Искусство: Осень (увядание и могильная стужа)',
+      realm: 'Владение: Природа (ночной туман в переулке)',
+      bunk: 'Уловка: С хрустом разгрызть стеклянную бутылку и выдохнуть облако пара в темноту.',
       result:
-        'Сродство к Владению Природа снижает сложность Кантрипа на 1, а дерзкая Уловка дополнительно облегчает бросок, помогая пробить Банальность цели и влить живой Гламур в сцену.'
+        'Сродство к Владению Природа снижает сложность Кантрипа на 1, а дерзкая Уловка дополнительно облегчает бросок, помогая преодолеть высокую Банальность глухого городского переулка и влить живой Гламур в сцену.'
     }
   };
 
@@ -7882,7 +7882,31 @@
       })
     );
 
+    function focusHashTerm() {
+      const h = window.location.hash || '';
+      if (!h.startsWith('#term-')) return;
+      let el = document.getElementById(h.slice(1));
+      if (!el) {
+        state.lexKind = 'all';
+        state.lexCat = 'all';
+        state.lexQuery = '';
+        const sInp = document.getElementById('lex-dir-search');
+        if (sInp) sInp.value = '';
+        renderLexiconDirectoryGrid();
+        el = document.getElementById(h.slice(1));
+      }
+      if (el) {
+        requestAnimationFrame(() => {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('ring-2', 'ring-[#f0dba8]/75');
+          setTimeout(() => el.classList.remove('ring-2', 'ring-[#f0dba8]/75'), 2600);
+        });
+      }
+    }
+
     renderLexiconDirectoryGrid();
+    focusHashTerm();
+    window.addEventListener('hashchange', focusHashTerm);
   }
 
   function renderLexiconDirectoryGrid() {
@@ -7931,7 +7955,7 @@
       .map((item) => {
         const isRule = item.kind === 'rule';
         return `
-      <article id="term-${item.id}" class="nouveau-panel p-5 space-y-2">
+      <article id="term-${item.id}" class="nouveau-panel p-5 space-y-2 scroll-mt-24">
         <div class="relative z-10 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
@@ -8166,7 +8190,7 @@
     const hits = [];
     // 1. Lexicon & Rule hits
     LEXICON.forEach((item) => {
-      const sysHay = (item.system || []).join(' ').replace(/\*+/g, '').toLowerCase();
+      const sysHay = (item.system || []).join(' ').replace(/\*+/g, '').replace(/`/g, '').toLowerCase();
       if (
         item.ru.toLowerCase().includes(q) ||
         item.en.toLowerCase().includes(q) ||
@@ -8319,7 +8343,7 @@
           hits.push({
             badge: `Кантрип · ${a.ru} ${'•'.repeat(c.dots)} · ${meta.short}`,
             title: `${c.ru} (${c.en})`,
-            snippet: (snpSrc.replace(/\*\*|\*/g, '') || '').slice(0, 150) + '…',
+            snippet: (snpSrc.replace(/\*\*|\*|`/g, '') || '').slice(0, 150) + '…',
             url: `${ROOT}08-grimoire-arts/index.html?art=${a.id}&dot=${c.dots}#arts-grimoire`
           });
         }
@@ -9065,13 +9089,14 @@
       const sorted = [...LEXICON].sort((a, b) => a.ru.localeCompare(b.ru, 'ru'));
       lexPrint.innerHTML = sorted
         .map((item) => {
+          const cleanDesc = String(item.desc || '').replace(/`([^`]+)`/g, '$1');
           const sys =
             Array.isArray(item.system) && item.system.length
               ? ` <em>Система:</em> ${item.system
-                  .map((s) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1'))
+                  .map((s) => s.replace(/\*\*(.+?)\*\*/g, '$1').replace(/\*(.+?)\*/g, '$1').replace(/`([^`]+)`/g, '$1'))
                   .join(' · ')}`
               : '';
-          return `<div class="print-lex-entry"><strong>${item.ru}</strong> <em>(${item.en})</em> — ${item.desc}${sys}</div>`;
+          return `<div class="print-lex-entry"><strong>${item.ru}</strong> <em>(${item.en})</em> — ${cleanDesc}${sys}</div>`;
         })
         .join('');
     }
@@ -9139,6 +9164,12 @@
     const searchInp = document.getElementById('global-search-input');
     if (searchInp) {
       searchInp.addEventListener('input', (e) => renderGlobalSearchResults(e.target.value));
+    }
+    const searchRes = document.getElementById('global-search-results');
+    if (searchRes) {
+      searchRes.addEventListener('click', (e) => {
+        if (e.target.closest('a[href]')) closeSearchModal();
+      });
     }
 
     const volDrawer = document.getElementById('volumes-drawer');
