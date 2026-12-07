@@ -6513,7 +6513,7 @@
               <input type="text" id="chrysalis-concept-input" data-sheet-field="concept" value="${escHtml(sheet.concept)}" placeholder="Кем персонаж живёт и дышит" class="chrysalis-input" />
             </label>
             <details class="lore-only text-xs">
-              <summary class="cursor-pointer text-[#d8b979] hover:text-[#f0dba8] select-none">Вдохновиться примерами замыслов из книги C20 (7)</summary>
+              <summary class="cursor-pointer text-[#d8b979] hover:text-[#f0dba8] select-none">Вдохновиться примерами замыслов (7)</summary>
               <div class="flex flex-wrap gap-1.5 pt-2">
                 ${examples.map((ex, i) => `<button type="button" data-concept-sample="${i}" class="text-left px-2.5 py-1 rounded-lg border border-[#d8b979]/25 bg-[#15211d]/70 text-[11px] text-[#f0eadc]/90 hover:border-[#f0dba8]/60 transition">${escHtml(ex)}</button>`).join('')}
               </div>
@@ -7401,7 +7401,7 @@
         comp.warnings.length && !(pOpts.blank && dView === 'preview')
           ? `
         <div class="rounded-xl border border-[#e06d44]/45 bg-[#2a1512]/70 p-3.5 space-y-1 text-xs text-[#ffd6c9] no-print">
-          <div class="font-semibold">◈ Напоминания по правилам C20</div>
+          <div class="font-semibold">◈ Памятка по правилам пробуждения</div>
           ${comp.warnings.map((w) => `<div>• ${escHtml(w)}</div>`).join('')}
         </div>`
           : ''

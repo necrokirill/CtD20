@@ -85,7 +85,16 @@ def format_inline(text: str, root_prefix: str = "./") -> str:
     return escaped
 
 
-def render_markdown(md_text: str, root_prefix: str = "./", apply_drop_cap: bool = True) -> tuple[str, list[dict], list[dict]]:
+def render_markdown(
+    md_text: str,
+    root_prefix: str = "./",
+    apply_drop_cap: bool = True,
+    *,
+    is_callout: bool = False,
+    callout_counter: list[int] | None = None,
+    initial_sec_title: str = "Введение",
+    initial_sec_id: str = "",
+) -> tuple[str, list[dict], list[dict]]:
     """
     Convert chapter Markdown into HTML, returning:
       (html_str, toc_headings, search_sections)
@@ -104,8 +113,11 @@ def render_markdown(md_text: str, root_prefix: str = "./", apply_drop_cap: bool 
     toc: list[dict] = []
     search_chunks: list[dict] = []
 
-    current_sec_title = "Введение"
-    current_sec_id = ""
+    if callout_counter is None:
+        callout_counter = [0]
+
+    current_sec_title = initial_sec_title
+    current_sec_id = initial_sec_id
     current_sec_text: list[str] = []
     sec_counter = 0
     drop_cap_used = not apply_drop_cap
@@ -117,7 +129,7 @@ def render_markdown(md_text: str, root_prefix: str = "./", apply_drop_cap: bool 
             search_chunks.append({
                 "title": current_sec_title,
                 "anchor": f"#{current_sec_id}" if current_sec_id else "",
-                "text": joined[:900],
+                "text": joined,
             })
         current_sec_text = []
 
@@ -199,7 +211,18 @@ def render_markdown(md_text: str, root_prefix: str = "./", apply_drop_cap: bool 
                 block_lines.append(lines[i])
                 i += 1
             i += 1  # skip closing :::
-            inner_html, _, _ = render_markdown("\n".join(block_lines), root_prefix=root_prefix, apply_drop_cap=False)
+            flush_search()
+            sb_title = header[7:].strip() or "На полях Грёзы" if header.lower().startswith("sidebar") else ""
+            inner_html, _, inner_chunks = render_markdown(
+                "\n".join(block_lines),
+                root_prefix=root_prefix,
+                apply_drop_cap=False,
+                is_callout=True,
+                callout_counter=callout_counter,
+                initial_sec_title=sb_title or current_sec_title,
+                initial_sec_id=current_sec_id,
+            )
+            search_chunks.extend(inner_chunks)
             if header.lower().startswith("lore"):
                 out.append(f'<div class="callout-lore lore-only space-y-3">{inner_html}</div>')
             elif header.lower().startswith("mechanics"):
@@ -209,7 +232,6 @@ def render_markdown(md_text: str, root_prefix: str = "./", apply_drop_cap: bool 
                     f"{inner_html}</div>"
                 )
             elif header.lower().startswith("sidebar"):
-                sb_title = header[7:].strip() or "На полях Грёзы"
                 out.append(
                     f'<aside class="callout-sidebar space-y-3">'
                     f'<h4 class="font-nouveau text-xl font-semibold text-[#f0dba8] !mt-0">{html.escape(sb_title)}</h4>'
@@ -238,12 +260,16 @@ def render_markdown(md_text: str, root_prefix: str = "./", apply_drop_cap: bool 
             title_raw = m_h.group(2).strip()
             clean_title = re.sub(r"\*+", "", title_raw)
             flush_search()
-            sec_counter += 1
-            sec_id = f"sec-{sec_counter}"
+            if is_callout:
+                callout_counter[0] += 1
+                sec_id = f"subsec-{callout_counter[0]}"
+            else:
+                sec_counter += 1
+                sec_id = f"sec-{sec_counter}"
+                if level in (2, 3):
+                    toc.append({"id": sec_id, "title": clean_title, "level": level})
             current_sec_title = clean_title
             current_sec_id = sec_id
-            if level in (2, 3):
-                toc.append({"id": sec_id, "title": clean_title, "level": level})
             out.append(f'<h{level} id="{sec_id}">{format_inline(title_raw, root_prefix)}</h{level}>')
             i += 1
             continue
