@@ -6,6 +6,7 @@ Builds content/ + assets/ -> docs/ ready for GitHub Pages.
 """
 from __future__ import annotations
 
+import hashlib
 import html
 import json
 import os
@@ -439,8 +440,10 @@ def render_shell(
     volumes: list[dict],
     site_meta: dict,
     chapter_toc: dict | None = None,
+    asset_ver: str = "",
 ) -> str:
     aura_rgb = hex_to_rgb(aura_hex)
+    ver_qs = f"?v={asset_ver}" if asset_ver else ""
     ready_count = sum(1 for v in volumes if v.get("status") == "ready")
     active_vol = next((v for v in volumes if v["slug"] == active_slug), None)
     active_book_id = active_vol.get("book", "") if active_vol else ""
@@ -571,7 +574,7 @@ def render_shell(
       }},
     }};
   </script>
-  <link rel="stylesheet" href="{root_prefix}assets/css/nouveau.css" />
+  <link rel="stylesheet" href="{root_prefix}assets/css/nouveau.css{ver_qs}" />
 </head>
 <body class="antialiased selection:bg-[#d8b979]/25 selection:text-[#f0dba8]">
   <div class="velvet-grain" aria-hidden="true"></div>
@@ -848,10 +851,10 @@ def render_shell(
       <div id="feedback-status" class="hidden relative z-10 rounded-xl border border-[#d8b979]/35 bg-[#15211d]/85 px-3.5 py-2.5 text-xs text-[#f0eadc] leading-relaxed"></div>
 
       <div class="relative z-10 flex flex-wrap items-center gap-2 pt-1">
-        <button type="button" id="feedback-send-tg" class="flex-1 min-w-[210px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium feedback-cta-btn">
+        <a id="feedback-send-tg" href="https://t.me/Benafrit" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-[210px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium feedback-cta-btn">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
           <span>Открыть и отправить в Telegram (@Benafrit)</span>
-        </button>
+        </a>
         <button type="button" id="feedback-copy-btn" class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#d8b979]/35 bg-[#0b110f]/75 text-[#f0eadc] hover:border-[#f0dba8] transition">
           Скопировать текст
         </button>
@@ -873,8 +876,8 @@ def render_shell(
     </button>
   </div>
 
-  <script src="{root_prefix}assets/data/bundle.js"></script>
-  <script src="{root_prefix}assets/js/app.js"></script>
+  <script src="{root_prefix}assets/data/bundle.js{ver_qs}"></script>
+  <script src="{root_prefix}assets/js/app.js{ver_qs}"></script>
 </body>
 </html>
 """
@@ -922,6 +925,30 @@ def build_site() -> dict:
         shutil.rmtree(docs_assets)
     shutil.copytree(ASSETS_DIR, docs_assets)
     (docs_assets / "data").mkdir(parents=True, exist_ok=True)
+
+    ver_hash = hashlib.sha256()
+    ver_hash.update((ASSETS_DIR / "css" / "nouveau.css").read_bytes())
+    ver_hash.update((ASSETS_DIR / "js" / "app.js").read_bytes())
+    ver_hash.update(
+        json.dumps(
+            [
+                manifest,
+                lexicon,
+                kiths,
+                houses,
+                legacies_data,
+                traits_data,
+                merits_flaws_data,
+                realms_data,
+                arts_data,
+                redes_data,
+                creation_data,
+            ],
+            ensure_ascii=False,
+            separators=(",", ":"),
+        ).encode("utf-8")
+    )
+    asset_ver = ver_hash.hexdigest()[:8]
 
     all_search_entries: list[dict] = []
     ready_count = sum(1 for v in volumes if v.get("status") == "ready")
@@ -1180,6 +1207,7 @@ def build_site() -> dict:
                 }
                 if len(toc) >= 2
                 else None,
+                asset_ver=asset_ver,
             ),
             encoding="utf-8",
         )
@@ -1217,6 +1245,7 @@ def build_site() -> dict:
             books=books,
             volumes=volumes,
             site_meta=site_meta,
+            asset_ver=asset_ver,
         ),
         encoding="utf-8",
     )
@@ -1452,6 +1481,7 @@ def build_site() -> dict:
             books=books,
             volumes=volumes,
             site_meta=site_meta,
+            asset_ver=asset_ver,
         ),
         encoding="utf-8",
     )

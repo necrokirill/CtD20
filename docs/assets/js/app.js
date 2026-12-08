@@ -34,6 +34,7 @@
   const REDES = REDES_DATA.items || [];
   const CREATION_DATA = BUNDLE.creationData || {};
   const CREATION_STEPS = CREATION_DATA.steps || [];
+  const VOLUMES = BUNDLE.volumes || [];
   const LEX_MAP = Object.fromEntries(LEXICON.map((item) => [item.id, item]));
 
   /* ------------------------------------------------------------------------
@@ -8221,7 +8222,7 @@
 
     function getActiveSectionInfo() {
       const slug = document.documentElement.getAttribute('data-slug') || 'home';
-      const vol = VOLUMES.find((v) => v.slug === slug);
+      const vol = (BUNDLE.volumes || VOLUMES || []).find((v) => v.slug === slug);
       let pageTitle = 'Книга Игрока';
       if (vol) {
         pageTitle = `${vol.part}: ${vol.title}`;
@@ -8264,6 +8265,20 @@
         const hasQuote = !!(quoteEl && quoteEl.value.trim());
         quoteGroupEl.classList.toggle('hidden', currentKind !== 'typo' && !hasQuote);
       }
+      syncTelegramHref();
+    }
+
+    function syncTelegramHref() {
+      if (!sendBtn) return;
+      const bodyVal = msgEl ? msgEl.value.trim() : '';
+      const quoteVal = quoteEl ? quoteEl.value.trim() : '';
+      if (!bodyVal && !quoteVal) {
+        sendBtn.setAttribute('href', 'https://t.me/Benafrit');
+        return;
+      }
+      const fullText = buildFormattedMessage();
+      const urlText = fullText.length > 1600 ? fullText.slice(0, 1597) + '...' : fullText;
+      sendBtn.setAttribute('href', `https://t.me/Benafrit?text=${encodeURIComponent(urlText)}`);
     }
 
     function setStatus(htmlStr, isError) {
@@ -8399,20 +8414,24 @@
       });
     });
 
+    [msgEl, quoteEl, senderEl].forEach((el) => {
+      if (el) el.addEventListener('input', syncTelegramHref);
+    });
+    if (includeCtxEl) includeCtxEl.addEventListener('change', syncTelegramHref);
+
     if (sendBtn) {
-      sendBtn.addEventListener('click', () => {
+      sendBtn.addEventListener('click', (e) => {
         const bodyVal = msgEl ? msgEl.value.trim() : '';
         const quoteVal = quoteEl ? quoteEl.value.trim() : '';
         if (!bodyVal && !quoteVal) {
+          e.preventDefault();
           setStatus('Напишите пару слов в послании или укажите найденную опечатку перед отправкой.', true);
           if (msgEl) msgEl.focus();
           return;
         }
+        syncTelegramHref();
         const fullText = buildFormattedMessage();
-        const urlText = fullText.length > 1600 ? fullText.slice(0, 1597) + '...' : fullText;
-        const tgUrl = `https://t.me/Benafrit?text=${encodeURIComponent(urlText)}`;
         copyToClipboard(fullText);
-        window.open(tgUrl, '_blank', 'noopener,noreferrer');
         setStatus(
           'Диалог с <strong class="text-[#f0dba8]">@Benafrit</strong> открыт в Telegram, а текст весточки также скопирован в буфер обмена (на случай если клиент не подставит текст сам — просто нажмите <strong>Ctrl + V</strong>).',
           false
