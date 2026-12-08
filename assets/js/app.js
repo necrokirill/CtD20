@@ -8175,6 +8175,271 @@
     if (modal) modal.classList.remove('open');
   }
 
+  /* ------------------------------------------------------------------------
+     7B. TELEGRAM FEEDBACK MODAL ("ВЕСТОЧКА СКВОЗЬ ТУМАНЫ" -> @Benafrit)
+     ------------------------------------------------------------------------ */
+  let openFeedbackModalFn = null;
+  let closeFeedbackModalFn = null;
+
+  function initFeedbackModal() {
+    const modal = document.getElementById('feedback-modal');
+    if (!modal) return;
+
+    const moodButtons = Array.from(modal.querySelectorAll('[data-feedback-kind]'));
+    const includeCtxEl = document.getElementById('feedback-include-context');
+    const ctxBadgeEl = document.getElementById('feedback-context-badge');
+    const quoteGroupEl = document.getElementById('feedback-quote-group');
+    const quoteEl = document.getElementById('feedback-quote');
+    const msgEl = document.getElementById('feedback-message');
+    const senderEl = document.getElementById('feedback-sender');
+    const statusEl = document.getElementById('feedback-status');
+    const sendBtn = document.getElementById('feedback-send-tg');
+    const copyBtn = document.getElementById('feedback-copy-btn');
+
+    const KIND_META = {
+      glamour: {
+        header: '✨ Гламурное слово — CtD20 «Книга Игрока»',
+        placeholder: 'Что порадовало на страницах книги, пригодилось за столом или вдохновило вашу хронику...'
+      },
+      autumn: {
+        header: '🍂 Осенняя критика — CtD20 «Книга Игрока»',
+        placeholder: 'Что показалось неудобным, где не хватает ясности или что стоило бы улучшить...'
+      },
+      typo: {
+        header: '✒ Опечатка или неточность — CtD20 «Книга Игрока»',
+        placeholder: 'Укажите, в чём опечатка или расхождение с правилами и как лучше исправить...'
+      }
+    };
+
+    let currentKind = 'glamour';
+    let lastCapturedSelection = '';
+    let ctxSnapshot = {
+      pageTitle: 'Книга Игрока',
+      sectionTitle: '',
+      canonicalUrl: 'https://necrokirill.github.io/CtD20/'
+    };
+
+    function getActiveSectionInfo() {
+      const slug = document.documentElement.getAttribute('data-slug') || 'home';
+      const vol = VOLUMES.find((v) => v.slug === slug);
+      let pageTitle = 'Книга Игрока';
+      if (vol) {
+        pageTitle = `${vol.part}: ${vol.title}`;
+      } else if (slug === 'lexicon') {
+        pageTitle = 'Единый Лексикон Грёзы';
+      }
+
+      let activeSectionTitle = '';
+      let activeHash = window.location.hash || '';
+      const activeToc = document.querySelector('#desktop-chapter-toc .toc-link.active');
+      if (activeToc) {
+        activeSectionTitle = (activeToc.textContent || '').trim();
+        const href = activeToc.getAttribute('href') || '';
+        if (href.startsWith('#')) activeHash = href;
+      } else {
+        const headings = Array.from(document.querySelectorAll('.chapter-prose h2[id], .chapter-prose h3[id]'));
+        let best = null;
+        headings.forEach((h) => {
+          const rect = h.getBoundingClientRect();
+          if (rect.top <= 160 && rect.height > 0) best = h;
+        });
+        if (best) {
+          activeSectionTitle = (best.textContent || '').trim();
+          activeHash = '#' + best.id;
+        }
+      }
+
+      const relPath = slug === 'home' ? 'index.html' : `${slug}/index.html`;
+      const canonicalUrl = `https://necrokirill.github.io/CtD20/${relPath}${activeHash}`;
+      return { pageTitle, sectionTitle: activeSectionTitle, canonicalUrl };
+    }
+
+    function updateKindUI() {
+      const meta = KIND_META[currentKind] || KIND_META.glamour;
+      moodButtons.forEach((btn) => {
+        btn.classList.toggle('active', btn.getAttribute('data-feedback-kind') === currentKind);
+      });
+      if (msgEl) msgEl.placeholder = meta.placeholder;
+      if (quoteGroupEl) {
+        const hasQuote = !!(quoteEl && quoteEl.value.trim());
+        quoteGroupEl.classList.toggle('hidden', currentKind !== 'typo' && !hasQuote);
+      }
+    }
+
+    function setStatus(htmlStr, isError) {
+      if (!statusEl) return;
+      statusEl.innerHTML = htmlStr;
+      statusEl.classList.remove('hidden');
+      statusEl.style.borderColor = isError ? 'rgba(214, 124, 138, 0.7)' : 'rgba(216, 185, 121, 0.45)';
+      statusEl.style.backgroundColor = isError ? 'rgba(48, 22, 26, 0.85)' : 'rgba(21, 33, 29, 0.88)';
+    }
+
+    function clearStatus() {
+      if (statusEl) {
+        statusEl.classList.add('hidden');
+        statusEl.innerHTML = '';
+      }
+    }
+
+    function copyToClipboard(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+      }
+      return Promise.resolve(fallbackCopy(text));
+    }
+
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function buildFormattedMessage() {
+      const meta = KIND_META[currentKind] || KIND_META.glamour;
+      const lines = [meta.header];
+      if (includeCtxEl && includeCtxEl.checked) {
+        const secPart = ctxSnapshot.sectionTitle ? ` (${ctxSnapshot.sectionTitle})` : '';
+        lines.push(`📖 Страница: ${ctxSnapshot.pageTitle}${secPart}`);
+        lines.push(`🔗 ${ctxSnapshot.canonicalUrl}`);
+      }
+      const quoteVal = quoteEl ? quoteEl.value.trim() : '';
+      if (quoteVal) {
+        lines.push(`❝ ${quoteVal.slice(0, 400)} ❞`);
+      }
+      const bodyVal = msgEl ? msgEl.value.trim() : '';
+      if (bodyVal) {
+        lines.push('');
+        lines.push(bodyVal);
+      }
+      const senderVal = senderEl ? senderEl.value.trim() : '';
+      if (senderVal) {
+        lines.push('');
+        lines.push(`— ${senderVal}`);
+      }
+      return lines.join('\n');
+    }
+
+    function openFeedbackModal(kindArg, quoteOverride) {
+      closeChapterTocSheet();
+      closeSearchModal();
+      const volDrawer = document.getElementById('volumes-drawer');
+      if (volDrawer) volDrawer.classList.remove('open');
+
+      ctxSnapshot = getActiveSectionInfo();
+      if (ctxBadgeEl) {
+        ctxBadgeEl.textContent = ctxSnapshot.sectionTitle
+          ? `${ctxSnapshot.pageTitle} · ${ctxSnapshot.sectionTitle}`
+          : ctxSnapshot.pageTitle;
+      }
+
+      const selText = typeof quoteOverride === 'string' && quoteOverride.trim()
+        ? quoteOverride.trim()
+        : lastCapturedSelection;
+      if (quoteEl && selText) {
+        quoteEl.value = selText.slice(0, 400);
+      }
+      lastCapturedSelection = '';
+
+      if (kindArg && KIND_META[kindArg]) {
+        currentKind = kindArg;
+      } else if (selText) {
+        currentKind = 'typo';
+      }
+
+      clearStatus();
+      updateKindUI();
+      modal.classList.add('open');
+      if (msgEl) {
+        requestAnimationFrame(() => msgEl.focus());
+      }
+    }
+
+    function closeFeedbackModal() {
+      modal.classList.remove('open');
+    }
+
+    openFeedbackModalFn = openFeedbackModal;
+    closeFeedbackModalFn = closeFeedbackModal;
+
+    document.querySelectorAll('[data-open-feedback]').forEach((btn) => {
+      btn.addEventListener('pointerdown', () => {
+        const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+        if (sel) lastCapturedSelection = sel;
+      });
+      btn.addEventListener('click', () => {
+        const preset = btn.getAttribute('data-open-feedback');
+        openFeedbackModal(preset || '');
+      });
+    });
+
+    document.querySelectorAll('[data-close-feedback]').forEach((btn) => {
+      btn.addEventListener('click', closeFeedbackModal);
+    });
+
+    moodButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.getAttribute('data-feedback-kind');
+        if (kind && KIND_META[kind]) {
+          currentKind = kind;
+          updateKindUI();
+          clearStatus();
+        }
+      });
+    });
+
+    if (sendBtn) {
+      sendBtn.addEventListener('click', () => {
+        const bodyVal = msgEl ? msgEl.value.trim() : '';
+        const quoteVal = quoteEl ? quoteEl.value.trim() : '';
+        if (!bodyVal && !quoteVal) {
+          setStatus('Напишите пару слов в послании или укажите найденную опечатку перед отправкой.', true);
+          if (msgEl) msgEl.focus();
+          return;
+        }
+        const fullText = buildFormattedMessage();
+        const urlText = fullText.length > 1600 ? fullText.slice(0, 1597) + '...' : fullText;
+        const tgUrl = `https://t.me/Benafrit?text=${encodeURIComponent(urlText)}`;
+        copyToClipboard(fullText);
+        window.open(tgUrl, '_blank', 'noopener,noreferrer');
+        setStatus(
+          'Диалог с <strong class="text-[#f0dba8]">@Benafrit</strong> открыт в Telegram, а текст весточки также скопирован в буфер обмена (на случай если клиент не подставит текст сам — просто нажмите <strong>Ctrl + V</strong>).',
+          false
+        );
+      });
+    }
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        const bodyVal = msgEl ? msgEl.value.trim() : '';
+        const quoteVal = quoteEl ? quoteEl.value.trim() : '';
+        if (!bodyVal && !quoteVal) {
+          setStatus('Сначала напишите текст весточки или вставьте цитату.', true);
+          if (msgEl) msgEl.focus();
+          return;
+        }
+        const fullText = buildFormattedMessage();
+        copyToClipboard(fullText).then(() => {
+          setStatus(
+            'Текст весточки скопирован. Теперь откройте <a href="https://t.me/Benafrit" target="_blank" rel="noopener noreferrer" class="text-[#f0dba8] underline">t.me/Benafrit</a> и вставьте сообщение.',
+            false
+          );
+        });
+      });
+    }
+  }
+
   function renderGlobalSearchResults(qRaw) {
     const out = document.getElementById('global-search-results');
     if (!out) return;
@@ -9128,6 +9393,7 @@
     applyTableModeUI();
     initScrollSpy();
     initContinueReading();
+    initFeedbackModal();
     buildPrintArtifacts();
 
     // Topbar & drawer mode bindings
@@ -9268,17 +9534,35 @@
       if (e.target.closest('.lex-term')) clearTimeout(state.hoverTimer);
     });
 
-    // Keyboard shortcuts (Ctrl+K / Cmd+K & Escape)
+    // Keyboard shortcuts (Ctrl+K / Cmd+K, Ctrl+Enter feedback & Escape)
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         openSearchModal();
+      } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        const fbModal = document.getElementById('feedback-modal');
+        if (fbModal && fbModal.classList.contains('open')) {
+          const sendBtn = document.getElementById('feedback-send-tg');
+          if (sendBtn) {
+            e.preventDefault();
+            sendBtn.click();
+          }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        const isEditable = activeTag === 'input' || activeTag === 'textarea' || (document.activeElement && document.activeElement.isContentEditable);
+        const sel = window.getSelection ? window.getSelection().toString().trim() : '';
+        if (!isEditable && sel.length > 0 && openFeedbackModalFn) {
+          e.preventDefault();
+          openFeedbackModalFn('typo', sel);
+        }
       } else if (e.key === 'Escape') {
         closeAllNavDropdowns();
         closePopover(true);
         closeBottomSheet();
         closeChapterTocSheet();
         closeSearchModal();
+        if (closeFeedbackModalFn) closeFeedbackModalFn();
         if (volDrawer) volDrawer.classList.remove('open');
         const lb = document.getElementById('lightbox-modal');
         if (lb) lb.classList.remove('open');

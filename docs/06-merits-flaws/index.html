@@ -184,6 +184,11 @@
           <span id="depth-text" class="depth-label-full hidden sm:inline">Лор + Правила</span>
         </button>
 
+        <button type="button" data-open-feedback class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-medium feedback-cta-btn shrink-0" title="Отправить весточку автору в Telegram (@Benafrit) или сообщить об опечатке (Ctrl+Enter)">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+          <span class="hidden sm:inline">Весточка</span>
+        </button>
+
         <button type="button" onclick="window.print()" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium border border-[#d8b979]/55 bg-[#d8b979]/15 text-[#f0dba8] hover:bg-[#d8b979]/25 transition" title="Печать страницы или сохранение в PDF">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7" rx="1"/></svg>
           <span>PDF</span>
@@ -274,9 +279,59 @@
     <div id="print-lexicon-container" class="print-lex-cols"></div>
   </section>
 
-  <footer class="no-print border-t border-[#d8b979]/15 py-8 text-center text-xs text-[#7b7669] px-4 mt-14">
-    <p class="font-nouveau text-base text-[#a69f90]">Changeling: The Dreaming · Книга Игрока</p>
-    <p class="mt-1">Некоммерческий фанатский справочник и перевод правил C20 в оформлении «Ар-Нуво и Золото».</p>
+  <footer class="no-print border-t border-[#d8b979]/20 mt-14 px-4 sm:px-6 pt-10 pb-9">
+    <div class="max-w-6xl mx-auto space-y-7">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 text-left">
+        <!-- Card 1: Telegram Feedback CTA -->
+        <section class="nouveau-panel p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="relative z-10 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] uppercase tracking-[0.22em] text-[#d8b979] font-semibold">✦ Весточка сквозь Туманы · @Benafrit</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full border border-[#d8b979]/30 bg-[#0b110f]/70 text-[#a69f90]">Ctrl + Enter по цитате</span>
+            </div>
+            <h3 class="font-nouveau text-2xl sm:text-3xl font-semibold text-[#f0eadc] leading-tight">Поделиться Гламуром или заметить опечатку</h3>
+            <p class="text-xs sm:text-sm text-[#a69f90] leading-relaxed">
+              Нашли опечатку или неточность в правилах, хотите поддержать хранителя книги добрым <span class="text-[#f0dba8]">гламурным словом</span> или поделиться трезвой <span class="text-[#e7b589]">осенней критикой</span>? Напишите прямо в Telegram — или выделите спорный фрагмент текста и нажмите <strong class="text-[#f0dba8]">Ctrl + Enter</strong>.
+            </p>
+          </div>
+          <div class="relative z-10 space-y-2.5">
+            <button type="button" data-open-feedback class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium feedback-cta-btn">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+              <span>Написать автору в Telegram (@Benafrit)</span>
+            </button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" data-open-feedback="glamour" class="px-3 py-1 rounded-full text-[11px] border border-[#d8b979]/35 bg-[#0b110f]/65 text-[#f0dba8] hover:border-[#f0dba8] hover:bg-[#d8b979]/15 transition">✨ Гламурное слово</button>
+              <button type="button" data-open-feedback="autumn" class="px-3 py-1 rounded-full text-[11px] border border-[#d98a4c]/40 bg-[#0b110f]/65 text-[#f3cfa9] hover:border-[#f3cfa9] hover:bg-[#d98a4c]/15 transition">🍂 Осенняя критика</button>
+              <button type="button" data-open-feedback="typo" class="px-3 py-1 rounded-full text-[11px] border border-[#d67c8a]/40 bg-[#0b110f]/65 text-[#f4c6ce] hover:border-[#f4c6ce] hover:bg-[#d67c8a]/15 transition">✒ Найдена опечатка</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 2: Authors, Rights Holders & Official Localizer Studio 101 -->
+        <section class="nouveau-panel p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="relative z-10 space-y-2.5">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-[#d8b979] font-semibold">◈ Авторы системы и официальное издание</span>
+            <h3 class="font-nouveau text-2xl sm:text-3xl font-semibold text-[#f0eadc] leading-tight">Создатели Грёзы и книги на русском</h3>
+            <div class="text-xs sm:text-sm text-[#a69f90] leading-relaxed space-y-1.5">
+              <p><strong class="text-[#f0eadc]">Оригинал:</strong> <em>Changeling: The Dreaming · 20th Anniversary Edition</em> © <strong class="text-[#f0eadc]">White Wolf Publishing AB / Paradox Interactive</strong> и <strong class="text-[#f0eadc]">Onyx Path Publishing</strong>.</p>
+              <p><strong class="text-[#f0eadc]">Авторы и разработчики:</strong> создатель Мира Тьмы Марк Рейн-Хаген, авторы <em>Changeling: The Dreaming</em> Иэн Лемке, Джеки Кассада, Ники Риа, Ричард Дански, ведущий разработчик C20 Мэттью Макфарланд, креативный директор Ричард Томас и коллектив авторов и художников юбилейного издания.</p>
+              <p><strong class="text-[#f0eadc]">Официальная локализация на русский:</strong> издательство <strong class="text-[#f0dba8]">«Студия 101»</strong>. Официальные печатные и электронные книги правил, ширму Рассказчика и игровые аксессуары можно приобрести на сайте издателя:</p>
+            </div>
+          </div>
+          <div class="relative z-10 flex flex-wrap items-center gap-3">
+            <a href="https://studio101.ru/categories/c20-dreaming" target="_blank" rel="noopener noreferrer" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium studio101-btn">
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              <span>Приобрести книги C20 в «Студии 101» ↗</span>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <div class="pt-5 border-t border-[#d8b979]/15 text-center text-xs text-[#7b7669] space-y-1">
+        <p class="font-nouveau text-base text-[#a69f90]">Changeling: The Dreaming · Книга Игрока</p>
+        <p>Бесплатный некоммерческий фанатский справочник по правилам C20 в оформлении «Ар-Нуво и Золото». Все права на вселенную World of Darkness и Changeling: The Dreaming принадлежат их законным правообладателям.</p>
+      </div>
+    </div>
   </footer>
 
   <!-- DESKTOP CHAINED GLOSSARY POPOVER -->
@@ -517,6 +572,10 @@
             <span id="sheet-text">Тест шторки</span>
           </button>
         </div>
+        <button type="button" data-open-feedback class="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium feedback-cta-btn">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+          <span>Весточка автору в Telegram (@Benafrit)</span>
+        </button>
       </div>
     </div>
   </div>
@@ -528,6 +587,73 @@
       <div class="flex items-center gap-4">
         <span id="lightbox-caption" class="font-nouveau italic text-lg text-[#f0dba8]"></span>
         <button type="button" data-close-lightbox class="px-3 py-1 rounded-full text-xs border border-[#d8b979]/45 text-[#f0eadc] bg-[#0b110f]/80">Закрыть ✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEEDBACK MODAL (Telegram @Benafrit) -->
+  <div id="feedback-modal" class="modal-backdrop no-print flex items-start sm:items-center justify-center pt-10 sm:pt-0 p-3 sm:p-4" data-close-feedback role="dialog" aria-modal="true" aria-label="Весточка сквозь Туманы">
+    <div class="nouveau-panel w-full max-w-xl p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="relative z-10 flex items-start justify-between gap-3 border-b border-[#d8b979]/25 pb-3">
+        <div>
+          <span class="text-[10px] uppercase tracking-[0.22em] text-[#d8b979] font-semibold">✦ Обратная связь · Telegram</span>
+          <h3 class="font-nouveau text-2xl sm:text-3xl font-semibold text-[#f0eadc] mt-0.5">Весточка сквозь Туманы</h3>
+          <p class="text-xs text-[#a69f90] mt-0.5">Прямое сообщение хранителю книги <strong class="text-[#f0dba8]">@Benafrit</strong></p>
+        </div>
+        <button type="button" data-close-feedback class="px-2.5 py-1 rounded-full text-xs border border-[#d8b979]/30 text-[#a69f90] hover:text-[#f0eadc] shrink-0">Esc</button>
+      </div>
+
+      <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button type="button" data-feedback-kind="glamour" class="feedback-mood-card active rounded-xl px-3 py-2.5 text-left">
+          <div class="text-xs font-semibold">✨ Гламурное слово</div>
+          <div class="text-[11px] opacity-80 mt-0.5">Доброе слово и поддержка</div>
+        </button>
+        <button type="button" data-feedback-kind="autumn" class="feedback-mood-card rounded-xl px-3 py-2.5 text-left">
+          <div class="text-xs font-semibold">🍂 Осенняя критика</div>
+          <div class="text-[11px] opacity-80 mt-0.5">Замечание или идея</div>
+        </button>
+        <button type="button" data-feedback-kind="typo" class="feedback-mood-card rounded-xl px-3 py-2.5 text-left">
+          <div class="text-xs font-semibold">✒ Опечатка / ошибка</div>
+          <div class="text-[11px] opacity-80 mt-0.5">Неточность в тексте</div>
+        </button>
+      </div>
+
+      <div id="feedback-context-wrap" class="relative z-10 rounded-xl border border-[#d8b979]/25 bg-[#0b110f]/60 p-3 space-y-2.5">
+        <label class="flex items-start gap-2 text-xs text-[#f0eadc] cursor-pointer select-none">
+          <input id="feedback-include-context" type="checkbox" checked class="mt-0.5 accent-[#d8b979]" />
+          <span>Приложить текущую страницу и раздел: <strong id="feedback-context-badge" class="text-[#f0dba8]">Книга Игрока</strong></span>
+        </label>
+        <div id="feedback-quote-group" class="hidden space-y-1">
+          <label for="feedback-quote" class="block text-[11px] text-[#a69f90]">Цитата с опечаткой или неточностью <span class="text-[#7b7669]">(подставляется сама при выделении текста)</span></label>
+          <textarea id="feedback-quote" rows="2" placeholder="Вставьте или оставьте выделенный фрагмент текста..." class="w-full rounded-lg border border-[#d8b979]/25 bg-[#101916]/90 px-3 py-2 text-xs text-[#f0eadc] placeholder-[#7b7669] focus:outline-none focus:border-[#d8b979]"></textarea>
+        </div>
+      </div>
+
+      <div class="relative z-10 space-y-3">
+        <div class="space-y-1">
+          <label for="feedback-message" class="block text-xs font-medium text-[#f0dba8]">Ваше послание</label>
+          <textarea id="feedback-message" rows="4" placeholder="Что порадовало на страницах книги, пригодилось за столом или вдохновило вашу хронику..." class="w-full rounded-xl border border-[#d8b979]/30 bg-[#0b110f]/80 px-3.5 py-2.5 text-xs sm:text-sm text-[#f0eadc] placeholder-[#7b7669] focus:outline-none focus:border-[#f0dba8]"></textarea>
+        </div>
+        <div class="space-y-1">
+          <label for="feedback-sender" class="block text-[11px] text-[#a69f90]">Как к вам обращаться <span class="text-[#7b7669]">(необязательно)</span></label>
+          <input id="feedback-sender" type="text" placeholder="Имя, прозвище при Дворе или ваш @ник" class="w-full rounded-xl border border-[#d8b979]/25 bg-[#0b110f]/70 px-3 py-2 text-xs text-[#f0eadc] placeholder-[#7b7669] focus:outline-none focus:border-[#d8b979]" />
+        </div>
+      </div>
+
+      <div id="feedback-status" class="hidden relative z-10 rounded-xl border border-[#d8b979]/35 bg-[#15211d]/85 px-3.5 py-2.5 text-xs text-[#f0eadc] leading-relaxed"></div>
+
+      <div class="relative z-10 flex flex-wrap items-center gap-2 pt-1">
+        <button type="button" id="feedback-send-tg" class="flex-1 min-w-[210px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-medium feedback-cta-btn">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>
+          <span>Открыть и отправить в Telegram (@Benafrit)</span>
+        </button>
+        <button type="button" id="feedback-copy-btn" class="px-4 py-2.5 rounded-full text-xs font-medium border border-[#d8b979]/35 bg-[#0b110f]/75 text-[#f0eadc] hover:border-[#f0dba8] transition">
+          Скопировать текст
+        </button>
+      </div>
+      <div class="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#7b7669] pt-1 border-t border-[#d8b979]/15">
+        <span>Отправка откроет готовое сообщение в Telegram (и скопирует его в буфер).</span>
+        <a href="https://t.me/Benafrit" target="_blank" rel="noopener noreferrer" class="text-[#d8b979] hover:text-[#f0dba8] hover:underline shrink-0">Открыть @Benafrit напрямую ↗</a>
       </div>
     </div>
   </div>
